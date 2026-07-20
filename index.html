@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7a5c2e" />
+
+  <title>Take Veliko's Quick Quiz — The Quiet Why</title>
+  <meta name="description" content="A short, thoughtful quiz about what quietly motivates us to do good." />
+
+  <!-- These preview tags become useful after the page is placed online. -->
+  <meta property="og:title" content="Take Veliko's Quick Quiz — The Quiet Why" />
+  <meta property="og:description" content="Would you still do something good if nobody ever knew?" />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root {
+      --cream: #fffaf0;
+      --paper: rgba(255, 255, 255, 0.9);
+      --ink: #2f2a24;
+      --muted: #6f675e;
+      --gold: #a77b39;
+      --gold-dark: #7a5c2e;
+      --gold-soft: #ead9b9;
+      --line: #e6dbc8;
+      --success: #5f7651;
+      --shadow: 0 18px 50px rgba(69, 50, 27, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(234, 217, 185, 0.65), transparent 30%),
+        radial-gradient(circle at 90% 85%, rgba(191, 160, 105, 0.22), transparent 34%),
+        var(--cream);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    button { font: inherit; }
+
+    .app-shell {
+      width: min(720px, 100%);
+      min-height: 680px;
+      background: var(--paper);
+      border: 1px solid rgba(167, 123, 57, 0.22);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(9px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      padding: 18px 24px 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.52);
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      font-size: 22px;
+      flex: 0 0 auto;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 1rem;
+      letter-spacing: .02em;
+    }
+
+    .brand-text span {
+      display: block;
+      color: var(--muted);
+      font: 0.82rem/1.25 Arial, Helvetica, sans-serif;
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      display: none;
+      padding: 14px 24px 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font: 0.82rem Arial, Helvetica, sans-serif;
+      margin-bottom: 7px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #eee4d4;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #caa668);
+      border-radius: inherit;
+      transition: width .35s ease;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      align-items: center;
+      padding: 34px clamp(22px, 6vw, 58px);
+    }
+
+    .screen {
+      display: none;
+      animation: fadeUp .38s ease both;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      color: var(--gold-dark);
+      font: 700 0.78rem/1.3 Arial, Helvetica, sans-serif;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1, h2 {
+      margin: 0;
+      font-weight: 700;
+      line-height: 1.08;
+    }
+
+    h1 { font-size: clamp(2.3rem, 8vw, 4.2rem); }
+    h2 { font-size: clamp(1.75rem, 5vw, 2.7rem); }
+
+    .lead {
+      margin: 22px 0 0;
+      color: var(--muted);
+      font: 1.08rem/1.65 Arial, Helvetica, sans-serif;
+      max-width: 590px;
+    }
+
+    .opening-question {
+      margin: 28px 0 0;
+      padding: 19px 20px;
+      border-left: 4px solid var(--gold);
+      background: #fffdf8;
+      border-radius: 0 14px 14px 0;
+      font-size: clamp(1.15rem, 3.5vw, 1.45rem);
+      line-height: 1.45;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+      font: 700 0.98rem Arial, Helvetica, sans-serif;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:focus-visible { outline: 3px solid rgba(167, 123, 57, .32); outline-offset: 3px; }
+
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      box-shadow: 0 9px 24px rgba(122, 92, 46, .25);
+    }
+
+    .btn-secondary {
+      color: var(--gold-dark);
+      background: #f2e7d4;
+    }
+
+    .question-number {
+      color: var(--gold-dark);
+      font: 700 0.86rem Arial, Helvetica, sans-serif;
+      margin-bottom: 14px;
+    }
+
+    .scenario {
+      margin: 18px 0 6px;
+      color: var(--muted);
+      font: 1rem/1.55 Arial, Helvetica, sans-serif;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .answer-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: #fffdf9;
+      color: var(--ink);
+      padding: 17px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease, background .18s ease;
+      font: 1rem/1.4 Arial, Helvetica, sans-serif;
+    }
+
+    .answer-btn:hover {
+      transform: translateY(-2px);
+      border-color: #c8aa78;
+      box-shadow: 0 8px 20px rgba(85, 61, 32, .09);
+      background: white;
+    }
+
+    .answer-letter {
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .result-card {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, #fffefb, #f8efdf);
+      border-radius: 22px;
+      padding: clamp(22px, 5vw, 34px);
+      margin-top: 22px;
+    }
+
+    .result-title {
+      color: var(--gold-dark);
+      font-size: clamp(1.65rem, 5vw, 2.45rem);
+      margin-bottom: 13px;
+    }
+
+    .result-copy,
+    .reflection {
+      font: 1.02rem/1.65 Arial, Helvetica, sans-serif;
+    }
+
+    .result-copy { color: var(--ink); }
+
+    .reflection {
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      margin-top: 20px;
+      padding-top: 18px;
+    }
+
+    .reflection strong { color: var(--ink); }
+
+    .final-thought {
+      margin: 24px 0 0;
+      font-size: clamp(1.15rem, 3vw, 1.35rem);
+      line-height: 1.48;
+      font-style: italic;
+    }
+
+    .share-status {
+      min-height: 22px;
+      margin-top: 13px;
+      color: var(--success);
+      font: 0.9rem Arial, Helvetica, sans-serif;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px 22px 20px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font: 0.8rem/1.4 Arial, Helvetica, sans-serif;
+      background: rgba(255,255,255,.45);
+    }
+
+    footer strong { color: var(--gold-dark); }
+
+    @media (max-width: 520px) {
+      body { padding: 0; }
+      .app-shell { min-height: 100vh; border-radius: 0; border: 0; }
+      .topbar { padding: 15px 18px 11px; }
+      .progress-wrap { padding-left: 18px; padding-right: 18px; }
+      main { padding: 27px 20px; }
+      .button-row { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="app-shell" aria-live="polite">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">♡</div>
+      <div class="brand-text">
+        <strong>The Quiet Why</strong>
+        <span>A small reflection with a surprisingly big question</span>
+      </div>
+    </header>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta">
+        <span id="progressLabel">Question 1 of 6</span>
+        <span id="progressPercent">17%</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <main>
+      <section class="screen active" id="startScreen">
+        <div class="eyebrow">Take Veliko’s Quick Quiz</div>
+        <h1>What quietly moves you?</h1>
+        <p class="lead">
+          Sometimes we help quietly. Sometimes we enjoy being appreciated.
+          Usually, it is a little of both. There are no wrong answers—only honest ones.
+        </p>
+        <div class="opening-question">
+          Would you still do something good if nobody ever knew?
+        </div>
+        <div class="button-row">
+          <button class="btn btn-primary" id="startBtn">Discover My Quiet Why</button>
+        </div>
+      </section>
+
+      <section class="screen" id="quizScreen">
+        <div class="question-number" id="questionNumber"></div>
+        <h2 id="questionTitle"></h2>
+        <p class="scenario" id="questionScenario"></p>
+        <div class="answers" id="answers"></div>
+      </section>
+
+      <section class="screen" id="resultScreen">
+        <div class="eyebrow">Your Quiet Why</div>
+        <h2>Here is what your answers suggest.</h2>
+
+        <div class="result-card">
+          <h3 class="result-title" id="resultTitle"></h3>
+          <div class="result-copy" id="resultCopy"></div>
+          <div class="reflection" id="resultReflection"></div>
+        </div>
+
+        <p class="final-thought">
+          “The real question is not whether we enjoy being appreciated. It is whether we would still choose kindness without it.”
+        </p>
+
+        <div class="button-row">
+          <button class="btn btn-primary" id="shareBtn">Share My Result</button>
+          <button class="btn btn-secondary" id="restartBtn">Take It Again</button>
+        </div>
+        <div class="share-status" id="shareStatus" role="status"></div>
+      </section>
+    </main>
+
+    <footer>
+      Quiz concept and code by <strong>Veliko “Lee” Bekir</strong>
+    </footer>
+  </section>
+
+  <script>
+    "use strict";
+
+    const questions = [
+      {
+        title: "The Tip",
+        scenario: "You receive excellent service and leave a generous tip. What gives you the better feeling?",
+        answers: [
+          { text: "Knowing the person will benefit from it", type: "impact" },
+          { text: "Knowing the person saw and appreciated it", type: "connection" },
+          { text: "Honestly, both", type: "balanced" }
+        ]
+      },
+      {
+        title: "The Donation",
+        scenario: "You are making a donation to a cause you care about. Which would you choose?",
+        answers: [
+          { text: "Donate anonymously", type: "impact" },
+          { text: "Include my name", type: "connection" },
+          { text: "It depends on the situation", type: "balanced" }
+        ]
+      },
+      {
+        title: "The Good Deed",
+        scenario: "You help someone, but nobody else sees it. How does that feel?",
+        answers: [
+          { text: "Just as meaningful", type: "impact" },
+          { text: "Meaningful, but appreciation would feel nice", type: "connection" },
+          { text: "I might wonder whether they noticed", type: "recognition" }
+        ]
+      },
+      {
+        title: "Sharing It",
+        scenario: "You do something kind that may encourage other people to help. Would you post about it?",
+        answers: [
+          { text: "No. I would rather keep it private", type: "impact" },
+          { text: "Yes, if it might inspire someone", type: "inspiration" },
+          { text: "Maybe—but part of me would also enjoy the recognition", type: "recognition" }
+        ]
+      },
+      {
+        title: "The Thank-You",
+        scenario: "You give someone a thoughtful gift, but they never thank you. What bothers you most?",
+        answers: [
+          { text: "Nothing—the gift was freely given", type: "impact" },
+          { text: "I wonder whether they liked or received it", type: "connection" },
+          { text: "I feel a little unappreciated", type: "recognition" }
+        ]
+      },
+      {
+        title: "Behind the Scenes",
+        scenario: "A community project needs help. Which role feels more natural?",
+        answers: [
+          { text: "Quietly doing whatever needs to be done", type: "impact" },
+          { text: "Helping publicly so others may join in", type: "inspiration" },
+          { text: "Either one—as long as the job gets done", type: "balanced" }
+        ]
+      }
+    ];
+
+    const results = {
+      impact: {
+        title: "Quiet Impact",
+        copy: "You are usually satisfied knowing that your actions helped someone, even when nobody else knows. You do not need the spotlight. The result itself matters most.",
+        reflection: "<strong>Your reflection:</strong> Would you still do something good if nobody ever knew? For you, the answer is usually yes."
+      },
+      inspiration: {
+        title: "Shared Inspiration",
+        copy: "You enjoy helping, and you also believe visible kindness can encourage more kindness. Being noticed is not always about praise. Sometimes it is about showing others what is possible.",
+        reflection: "<strong>Your reflection:</strong> When you share a good deed, are you seeking attention—or inviting participation? Only you know your quiet why."
+      },
+      connection: {
+        title: "Human Connection",
+        copy: "For you, appreciation matters because helping is also a form of connection. A thank-you, a smile, or a small sign that your effort mattered makes the experience feel complete.",
+        reflection: "<strong>Your reflection:</strong> Wanting appreciation does not erase the kindness behind the act. It simply reminds us that helpers are human too."
+      },
+      recognition: {
+        title: "The Honest Heart",
+        copy: "You are honest enough to admit that recognition can matter. That does not cancel the good you do. Appreciation is a normal human need; the useful question is how much it guides the choice.",
+        reflection: "<strong>Your reflection:</strong> Would the good deed still feel worthwhile without praise? There is no perfect answer—just an honest one."
+      },
+      balanced: {
+        title: "A Balanced Heart",
+        copy: "Your answers show a mixture of quiet generosity, human connection, and the natural desire to feel appreciated. That describes most of us.",
+        reflection: "<strong>Your reflection:</strong> The goal is not to stop enjoying recognition. The deeper question is whether we would still choose kindness without it."
+      }
+    };
+
+    const screens = {
+      start: document.getElementById("startScreen"),
+      quiz: document.getElementById("quizScreen"),
+      result: document.getElementById("resultScreen")
+    };
+
+    const progressWrap = document.getElementById("progressWrap");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressBar = document.getElementById("progressBar");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionTitle = document.getElementById("questionTitle");
+    const questionScenario = document.getElementById("questionScenario");
+    const answersContainer = document.getElementById("answers");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultCopy = document.getElementById("resultCopy");
+    const resultReflection = document.getElementById("resultReflection");
+    const shareStatus = document.getElementById("shareStatus");
+
+    let currentQuestion = 0;
+    let scores = freshScores();
+    let finalResultKey = "balanced";
+
+    function freshScores() {
+      return { impact: 0, inspiration: 0, connection: 0, recognition: 0, balanced: 0 };
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateProgress() {
+      const shownNumber = currentQuestion + 1;
+      const percentage = Math.round((shownNumber / questions.length) * 100);
+      progressLabel.textContent = `Question ${shownNumber} of ${questions.length}`;
+      progressPercent.textContent = `${percentage}%`;
+      progressBar.style.width = `${percentage}%`;
+    }
+
+    function renderQuestion() {
+      const question = questions[currentQuestion];
+      updateProgress();
+      questionNumber.textContent = `QUESTION ${currentQuestion + 1}`;
+      questionTitle.textContent = question.title;
+      questionScenario.textContent = question.scenario;
+      answersContainer.innerHTML = "";
+
+      question.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer-btn";
+        button.type = "button";
+        button.innerHTML = `
+          <span class="answer-letter">${String.fromCharCode(65 + index)}</span>
+          <span>${answer.text}</span>
+        `;
+        button.addEventListener("click", () => selectAnswer(answer.type));
+        answersContainer.appendChild(button);
+      });
+    }
+
+    function selectAnswer(type) {
+      scores[type] += 1;
+      currentQuestion += 1;
+
+      if (currentQuestion < questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function chooseResult() {
+      const directTypes = ["impact", "inspiration", "connection", "recognition"];
+      const ranked = directTypes
+        .map(type => ({ type, score: scores[type] }))
+        .sort((a, b) => b.score - a.score);
+
+      const topScore = ranked[0].score;
+      const tiedTop = ranked.filter(item => item.score === topScore);
+
+      // A tie or several "both/depends" answers means the balanced result fits best.
+      if (tiedTop.length > 1 || scores.balanced >= 2) return "balanced";
+      return ranked[0].type;
+    }
+
+    function showResults() {
+      finalResultKey = chooseResult();
+      const result = results[finalResultKey];
+
+      resultTitle.textContent = result.title;
+      resultCopy.textContent = result.copy;
+      resultReflection.innerHTML = result.reflection;
+      shareStatus.textContent = "";
+      progressBar.style.width = "100%";
+      progressWrap.style.display = "none";
+      showScreen("result");
+    }
+
+    async function shareResult() {
+      const result = results[finalResultKey];
+      const text = `I took Veliko’s Quick Quiz: The Quiet Why. My result was “${result.title}.” Would you still do something good if nobody ever knew?`;
+
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: "Veliko’s Quick Quiz — The Quiet Why",
+            text,
+            url: window.location.href
+          });
+          shareStatus.textContent = "Shared! Your quiet why is now slightly less quiet.";
+          return;
+        }
+
+        await navigator.clipboard.writeText(`${text} ${window.location.href}`);
+        shareStatus.textContent = "Result copied. Paste it into Facebook, Instagram, a text, or email.";
+      } catch (error) {
+        if (error && error.name === "AbortError") return;
+        shareStatus.textContent = "Sharing did not open. You can take a screenshot of this result instead.";
+      }
+    }
+
+    function startQuiz() {
+      currentQuestion = 0;
+      scores = freshScores();
+      progressWrap.style.display = "block";
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startQuiz);
+    document.getElementById("restartBtn").addEventListener("click", startQuiz);
+    document.getElementById("shareBtn").addEventListener("click", shareResult);
+  </script>
+</body>
+</html>
